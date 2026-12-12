@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dijital Detoks — Günlük Mikro Görevler</title>
+  <style>
+    /* ==========================================================================
+       Temel Değişkenler: Sakin ve Yumuşak Yeşil Paleti
+       ========================================================================== */
+    :root {
+      --bg-outer: #e7efe9;
+      --bg-app: #f6faf7;
+      --bg-card: #ffffff;
+      --bg-soft: #eaf3ec;
+      --bg-softer: #f0f6f2;
+      --border: #d4e4d8;
+      --text-main: #1f3528;
+      --text-muted: #5a7464;
+      --text-light: #7c9686;
+      --green-primary: #3b7a57;
+      --green-primary-hover: #2f6547;
+      --green-accent: #68a37f;
+      --green-done-bg: #d9efe0;
+      --green-done-text: #225c3b;
+      --amber-soft: #f5efe0;
+      --amber-text: #7a5c28;
+      --shadow-card: 0 6px 20px rgba(31, 53, 40, 0.06);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* Dikey Mobil Uygulama Çerçevesi */
+    .app-shell {
+      max-width: 440px;
+      height: 100%;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(31, 53, 40, 0.1);
+      overflow: hidden;
+    }
+
+    /* Üst Başlık */
+    .app-header {
+      padding: 18px 20px 14px;
+      background: linear-gradient(180deg, #edf5ef 0%, var(--bg-app) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(212, 228, 216, 0.6);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background-color: var(--green-done-bg);
+      color: var(--green-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .streak-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(31, 53, 40, 0.04);
+    }
+
+    /* Kaydırılabilir İçerik Alanı */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Kart Stili */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--green-primary);
+      background-color: var(--bg-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    /* Kolay Versiyon Anahtarı */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background-color: var(--bg-softer);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      border: 1px solid rgba(212, 228, 216, 0.7);
+    }
+
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toggle-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .toggle-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #c8dad0;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--green-primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Görev İçeriği */
+    .task-locked-box {
+      text-align: center;
+      padding: 18px 10px 8px;
+    }
+
+    .lock-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background-color: var(--bg-soft);
+      color: var(--green-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .task-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .task-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    /* Butonlar */
+    .btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--green-primary);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(59, 122, 87, 0.22);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--green-primary-hover);
+    }
+
+    .btn-ad {
+      background-color: #46785c;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(70, 120, 92, 0.2);
+    }
+
+    .btn-ad:hover {
+      background-color: #39634b;
+    }
+
+    .btn-soft {
+      background-color: var(--bg-soft);
+      color: var(--green-primary);
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+
+    .btn-soft:hover {
+      background-color: #dcebe0;
+    }
+
+    /* Günlük Not Alanı */
+    .daily-note-wrap {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .textarea, .input-text {
+      width: 100%;
+      border: 1px solid var(--border);
+      background-color: var(--bg-softer);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      resize: vertical;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .textarea:focus, .input-text:focus {
+      outline: none;
+      border-color: var(--green-accent);
+      background-color: #ffffff;
+    }
+
+    /* Tamamlandı ve Geri Sayım Kutusu */
+    .completed-box {
+      background-color: var(--bg-soft);
+      border: 1px solid #c5decb;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .completed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green-done-text);
+      margin-bottom: 8px;
+    }
+
+    .countdown-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .countdown-time {
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--green-primary);
+      letter-spacing: 0.04em;
+    }
+
+    /* "Neden Başladım?" Kartı */
+    .why-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .why-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .save-hint {
+      font-size: 11px;
+      color: var(--green-primary);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .save-hint.visible {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       Ekran 2: Takvim ve Seri
+       ========================================================================== */
+    .streak-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .streak-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .streak-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--green-primary);
+      line-height: 1.2;
+    }
+
+    .streak-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cal-month-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .cal-nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-softer);
+      color: var(--text-main);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-nav-btn:hover {
+      background-color: var(--bg-soft);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background-color: var(--bg-softer);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.12s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .cal-day:hover {
+      border-color: var(--green-accent);
+    }
+
+    .cal-day.empty {
+      background-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .cal-day.today {
+      border-color: var(--green-primary);
+      box-shadow: inset 0 0 0 1px var(--green-primary);
+    }
+
+    .cal-day.selected {
+      border-color: var(--text-main);
+      transform: scale(1.04);
+    }
+
+    .cal-day.done {
+      background-color: var(--green-done-bg);
+      color: var(--green-done-text);
+    }
+
+    .cal-day.future {
+      opacity: 0.48;
+    }
+
+    .cal-check {
+      font-size: 10px;
+      line-height: 1;
+      margin-top: 1px;
+    }
+
+    /* Seçili Gün Detay Kartı */
+    .day-detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .day-detail-date {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .day-status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--bg-softer);
+      color: var(--text-muted);
+    }
+
+    .day-status-badge.done {
+      background-color: var(--green-done-bg);
+      color: var(--green-done-text);
+    }
+
+    .day-detail-task {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--green-primary);
+      margin-bottom: 4px;
+    }
+
+    .day-detail-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .day-detail-note {
+      font-size: 13px;
+      color: var(--text-main);
+      background-color: var(--bg-softer);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--green-accent);
+    }
+
+    /* Alt Sekme Çubuğu */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .tab-btn .tab-icon {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .tab-btn.active {
+      background-color: var(--bg-soft);
+      color: var(--green-primary);
+    }
+
+    /* ==========================================================================
+       Sahte Reklam Ekranı (5 Saniyelik Modal)
+       ========================================================================== */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(20, 36, 27, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .ad-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(160deg, #ffffff 0%, #edf6ef 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .ad-label {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background-color: var(--bg-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    .ad-visual {
+      font-size: 46px;
+      margin-bottom: 10px;
+    }
+
+    .ad-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .ad-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .ad-progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: #dce9df;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .ad-progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--green-primary);
+      transition: width 0.25s linear;
+    }
+
+    .ad-timer-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-primary);
+    }
+
+    /* ==========================================================================
+       Seri Kutlama Animasyonu (3, 7, 14, 30 Gün)
+       ========================================================================== */
+    .celebration-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 60;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      opacity: 0.92;
+      animation: confettiFall 2.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(720px) rotate(540deg) scale(0.7);
+        opacity: 0;
+      }
+    }
+
+    .celebration-banner {
+      position: absolute;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: linear-gradient(135deg, #3b7a57, #5c9a73);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 30px rgba(31, 53, 40, 0.28);
+      text-align: center;
+      width: calc(100% - 40px);
+      max-width: 360px;
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .celebration-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .celebration-banner strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 2px;
+    }
+
+    /* Kahve / Bağış Kartı */
+    .coffee-card {
+      background: linear-gradient(155deg, #ffffff 0%, #f4f9f5 60%, #faf6ec 100%);
+      border: 1px solid #d9e4d7;
+    }
+
+    .coffee-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .coffee-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .btn-coffee {
+      background: linear-gradient(135deg, #4b7f5e, #6b8e5e);
+      color: #ffffff;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(75, 127, 94, 0.22);
+    }
+
+    .btn-coffee:hover {
+      background: linear-gradient(135deg, #3d6b4e, #5a7a4f);
+    }
+
+    /* Yerel Yedekleme Kartı */
+    .backup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .storage-warning {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--amber-soft);
+      color: var(--amber-text);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .storage-warning.visible {
+      display: block;
+    }
+
+    .code-backup-box {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .code-backup-box .input-text {
+      flex: 1;
+      font-size: 12px;
+      padding: 8px 10px;
+    }
+
+    .backup-status {
+      font-size: 12px;
+      color: var(--green-primary);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .celebration-banner span {
+      font-size: 13px;
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Bilgi Çubuğu -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌿</div>
+        <div>
+          <div class="brand-title">Dijital Detoks</div>
+          <div class="brand-date" id="headerDateText">Bugün</div>
+        </div>
+      </div>
+      <div class="streak-pill" title="Mevcut Seri">
+        <span>🔥</span>
+        <span id="headerStreakText">0 gün</span>
+      </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="main-content">
+      <!-- EKRAN 1: ANA SAYFA -->
+      <section class="screen active" id="homeScreen" aria-label="Ana Sayfa">
+        <div class="card">
+          <div class="card-tag" id="taskDayTag">Günün Mikro Görevi</div>
+
+          <!-- Kolay Versiyon Anahtarı -->
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Kolay versiyon</span>
+              <span class="toggle-sub">Yoğun günlerde daha hafif bir adım seç</span>
+            </div>
+            <label class="switch" aria-label="Kolay versiyon anahtarı">
+              <input type="checkbox" id="easyModeToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Günün Görevi Alanı -->
+          <div id="unlockedStateBox">
+            <h2 class="task-title" id="todayTaskTitle">Görev Başlığı</h2>
+            <p class="task-desc" id="todayTaskDesc">Görev açıklaması</p>
+
+            <div class="daily-note-wrap" id="dailyNoteInputWrap">
+              <label class="field-label" for="todayNoteInput">Bugünkü kısa notun (isteğe bağlı)</label>
+              <input type="text" class="input-text" id="todayNoteInput" maxlength="140" placeholder="Nasıl hissettirdi? Kısaca yaz..." />
+            </div>
+
+            <button type="button" class="btn btn-primary" id="completeTaskBtn">
+              <span>✓</span>
+              <span>Tamamladım</span>
+            </button>
+          </div>
+
+          <!-- Görev Tamamlandığında Gösterilen Alan -->
+          <div id="completedStateBox" class="completed-box" style="display: none;">
+            <div class="completed-badge">✓ Bugünün görevi tamamlandı!</div>
+            <div class="countdown-label">Yeni göreve kalan süre</div>
+            <div class="countdown-time" id="midnightCountdown">00:00:00</div>
+          </div>
+        </div>
+
+        <!-- Neden Başladım? Kartı -->
+        <div class="card">
+          <div class="why-header">
+            <div class="why-title">
+              <span aria-hidden="true">🌱</span>
+              <span>Neden başladım?</span>
+            </div>
+            <span class="save-hint" id="whySaveHint">Kaydedildi</span>
+          </div>
+          <textarea
+            class="textarea"
+            id="whyStartedInput"
+            rows="3"
+            placeholder="Ekran süremi azaltmak istememin sebebi..."
+          ></textarea>
+        </div>
+
+        <!-- Bağış / Kahve Ismarla Kartı -->
+        <div class="card coffee-card">
+          <div class="coffee-title">
+            <span aria-hidden="true">☕</span>
+            <span>Dijital Detoks'a Bir Kahve Ismarla</span>
+          </div>
+          <p class="coffee-desc">
+            Bu uygulama tamamen reklamsız, ücretsiz ve zihnini dinlendirmen için özenle hazırlandı.
+            Dijital detoks yolculuğuna iyi geldiyse, gelişmeye devam etmesi için küçük bir destekle katkıda bulunabilirsin.
+          </p>
+          <a
+            href="https://www.shopier.com/TheGELISIM/54126594"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-coffee"
+            id="coffeeSupportLink"
+          >
+            <span>☕</span>
+            <span>Bir Kahve Ismarla (Shopier)</span>
+          </a>
+        </div>
+
+        <!-- Yerel Kayıt / Yedekleme Kartı -->
+        <div class="card">
+          <div class="why-header">
+            <div class="why-title">
+              <span aria-hidden="true">💾</span>
+              <span>Yerel Kayıt ve Yedek</span>
+            </div>
+          </div>
+          <p class="toggle-sub">
+            Tüm ilerlemen ve notların tarayıcında otomatik olarak saklanır. İstersen cihazına dosya veya kod olarak da kaydedebilirsin.
+          </p>
+          <div class="storage-warning" id="storageWarningBox">
+            ⚠️ Bu sayfa kısıtlı bir gömülü çerçevede (ör. Google Sites) açıldığı için tarayıcı hafızası yenilemede sıfırlanabilir. Kalıcı kayıt için <strong>Kodu Kopyala</strong> / <strong>Cihaza Kaydet</strong> kullanabilir veya dosyayı GitHub Pages / doğrudan tarayıcıda açabilirsin.
+          </div>
+          <div class="backup-actions">
+            <button type="button" class="btn btn-soft" id="exportBackupBtn">⬇ Cihaza Kaydet</button>
+            <button type="button" class="btn btn-soft" id="importBackupBtn">⬆ Yedek Yükle</button>
+            <button type="button" class="btn btn-soft" id="copyCodeBtn">📋 Kodu Kopyala</button>
+            <button type="button" class="btn btn-soft" id="pasteCodeBtn">📥 Koddan Yükle</button>
+          </div>
+          <div class="code-backup-box" id="codeInputWrap" style="display: none;">
+            <input type="text" class="input-text" id="restoreCodeInput" placeholder="Yedek kodunu buraya yapıştır..." />
+            <button type="button" class="btn btn-soft" id="applyCodeBtn" style="width: auto; white-space: nowrap;">Uygula</button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" />
+          <div class="backup-status" id="backupStatusText" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- EKRAN 2: TAKVİM -->
+      <section class="screen" id="calendarScreen" aria-label="Takvim">
+        <!-- Seri Özeti -->
+        <div class="streak-grid">
+          <div class="streak-card">
+            <div class="streak-num" id="currentStreakVal">0</div>
+            <div class="streak-caption">Mevcut Seri (gün)</div>
+          </div>
+          <div class="streak-card">
+            <div class="streak-num" id="longestStreakVal">0</div>
+            <div class="streak-caption">En Uzun Seri (gün)</div>
+          </div>
+        </div>
+
+        <!-- Ay Görünümü -->
+        <div class="card">
+          <div class="cal-header">
+            <button type="button" class="cal-nav-btn" id="prevMonthBtn" aria-label="Önceki ay">‹</button>
+            <div class="cal-month-title" id="calMonthTitle">Aralık 2026</div>
+            <button type="button" class="cal-nav-btn" id="nextMonthBtn" aria-label="Sonraki ay">›</button>
+          </div>
+
+          <div class="cal-weekdays">
+            <span>Pzt</span>
+            <span>Sal</span>
+            <span>Çar</span>
+            <span>Per</span>
+            <span>Cum</span>
+            <span>Cmt</span>
+            <span>Paz</span>
+          </div>
+
+          <div class="cal-days" id="calDaysGrid"></div>
+        </div>
+
+        <!-- Seçilen Günün Detayı -->
+        <div class="card" id="dayDetailCard">
+          <div class="day-detail-header">
+            <div class="day-detail-date" id="detailDateTitle">Bugün</div>
+            <span class="day-status-badge" id="detailStatusBadge">Bekliyor</span>
+          </div>
+          <div class="day-detail-task" id="detailTaskTitle"></div>
+          <div class="day-detail-desc" id="detailTaskDesc"></div>
+          <div class="day-detail-note" id="detailNoteText">Bu gün için henüz not eklenmemiş.</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Alt Sekme Çubuğu -->
+    <nav class="tab-bar" aria-label="Alt Menü">
+      <button type="button" class="tab-btn active" id="tabHomeBtn">
+        <span class="tab-icon" aria-hidden="true">🍃</span>
+        <span>Ana Sayfa</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabCalendarBtn">
+        <span class="tab-icon" aria-hidden="true">📅</span>
+        <span>Takvim</span>
+      </button>
+    </nav>
+
+    <!-- Kutlama Katmanı -->
+    <div class="celebration-layer" id="celebrationLayer"></div>
+    <div class="celebration-banner" id="celebrationBanner">
+      <strong id="celebrationTitle">Harika Seri!</strong>
+      <span id="celebrationSub">Zinciri kırmadan devam ediyorsun.</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. 30 Günlük Dijital Detoks Mikro Görev Listesi
+         ====================================================================== */
+      const TASKS = [
+        {
+          title: "Yemekte telefonu başka odada bırak",
+          desc: "Öğünlerinden en az birini telefonunu başka bir odaya koyarak sadece yemeğine odaklanıp geçir.",
+          easyTitle: "İlk 5 dakika telefonsuz ye",
+          easyDesc: "Yemeğe oturduğun ilk 5 dakika boyunca telefonuna hiç dokunma."
+        },
+        {
+          title: "Sabah ilk 30 dakika ekransız uyan",
+          desc: "Uyandıktan sonraki ilk yarım saatte bildirimlere veya sosyal medyaya bakmadan güne başla.",
+          easyTitle: "Sabah ilk 10 dakika telefona bakma",
+          easyDesc: "Gözlerini açtıktan sonra en az 10 dakika telefonu eline alma."
+        },
+        {
+          title: "Uyumadan 45 dakika önce ekranı kapat",
+          desc: "Yatağa girmeden 45 dakika önce telefonu şarja takıp kitap veya sakin bir müzikle dinlen.",
+          easyTitle: "Uyumadan 15 dakika önce ekranı bırak",
+          easyDesc: "Uyku öncesi son 15 dakikayı ekransız geçir."
+        },
+        {
+          title: "Gereksiz 5 uygulamanın bildirimini kapat",
+          desc: "Ayarlar'a girip seni gereksiz yere bölen en az 5 uygulamanın bildirim iznini kapat.",
+          easyTitle: "1 uygulamanın bildirimini kapat",
+          easyDesc: "Seni en çok dağıtan tek bir uygulamanın bildirimlerini sustur."
+        },
+        {
+          title: "1 saat boyunca telefonu 'Rahatsız Etme'ye al",
+          desc: "Çalışırken veya dinlenirken 1 saat kesintisiz odaklanmak için Rahatsız Etme modunu aç.",
+          easyTitle: "20 dakika 'Rahatsız Etme' modunu aç",
+          easyDesc: "Kısa bir iş veya okuma süresince bildirimleri 20 dakika durdur."
+        },
+        {
+          title: "Tuvalete ve banyoya telefon götürme",
+          desc: "Gün boyunca tuvalet ve banyoya girerken telefonunu dışarıda bırak.",
+          easyTitle: "Sabah banyoya telefonsuz gir",
+          easyDesc: "En azından günün ilk yarısında banyoya telefon götürme."
+        },
+        {
+          title: "Sosyal medya olmadan bir yürüyüş yap",
+          desc: "Kulaklık veya ekran olmadan 20 dakika dışarıda yürüyüp çevreni gözlemle.",
+          easyTitle: "10 dakika telefonsuz hava al",
+          easyDesc: "Kapının önüne çık veya balkonda 10 dakika ekransız nefes al."
+        },
+        {
+          title: "Ana ekrandaki dikkat dağıtıcı uygulamaları klasöre taşı",
+          desc: "Sosyal medya ve oyun ikonlarını ilk sayfadan kaldırıp ikinci sayfadaki bir klasöre gizle.",
+          easyTitle: "En çok açtığın 1 uygulamayı ana ekrandan kaldır",
+          easyDesc: "El alışkanlığıyla tıkladığın bir uygulamayı arka sayfaya taşı."
+        },
+        {
+          title: "Bir sohbeti mesaj yerine sesle veya yüz yüze yap",
+          desc: "Uzun uzun yazışmak yerine sevdiğin birini ara ya da yanında biriyle sohbet et.",
+          easyTitle: "5 dakika mesajlaşmaya ara ver",
+          easyDesc: "Bir sohbette hemen yanıt vermek yerine kısa bir mola ver."
+        },
+        {
+          title: "Telefonunu siyah-beyaz (gri tonlama) moda al",
+          desc: "Renklerin cazibesini azaltmak için 2 saatliğine ekranı gri tonlamaya çevir.",
+          easyTitle: "30 dakika gri tonlama dene",
+          easyDesc: "Ekranı yarım saatliğine siyah-beyaz yapıp farkı gözlemle."
+        },
+        {
+          title: "Çay veya kahve molasını ekransız iç",
+          desc: "İçeceğini yudumlarken video izleme veya akış kaydırma; sadece tadına odaklan.",
+          easyTitle: "İlk 5 yudumu telefonsuz iç",
+          easyDesc: "Kahveni veya çayını içerken ilk birkaç dakika telefona bakma."
+        },
+        {
+          title: "Kullanmadığın 3 uygulamayı sil",
+          desc: "Telefonunda yer kaplayan ve son 1 aydır işine yaramayan 3 uygulamayı kaldır.",
+          easyTitle: "1 gereksiz uygulamayı sil",
+          easyDesc: "Artık kullanmadığın tek bir uygulamayı silerek dijital alan aç."
+        },
+        {
+          title: "Yatak odası dışında şarj et",
+          desc: "Gece telefonunu yatak odanın dışında bir prizde şarj et, alarm için saat kullan.",
+          easyTitle: "Telefonu yatağından 2 metre uzağa koy",
+          easyDesc: "Gece yatarken telefonunu uzanamayacağın bir masaya bırak."
+        },
+        {
+          title: "Takip ettiğin 10 hesabı gözden geçir",
+          desc: "Sana iyi hissettirmeyen veya sürekli tüketim tetikleyen 10 hesabı takipten çık.",
+          easyTitle: "3 hesabı sessize al veya takipten çık",
+          easyDesc: "Akışını sakinleştirmek için 3 hesabı sessize al."
+        },
+        {
+          title: "Toplu taşımada veya beklerken ekrana bakma",
+          desc: "Sıra beklerken veya yolculukta telefon çıkarmak yerine etrafı izle ya da düşün.",
+          easyTitle: "Bugün bir bekleme anında telefon çıkarma",
+          easyDesc: "Kısa bir bekleme süresini cebindeki telefona uzanmadan geçir."
+        },
+        {
+          title: "Bir hobine 30 dakika ekransız zaman ayır",
+          desc: "Çizim, yemek, enstrüman, bitki bakımı veya bulmaca gibi fiziksel bir uğraşa odaklan.",
+          easyTitle: "10 dakika ellerinle bir şey yap",
+          easyDesc: "Kısa bir süre kağıt-kalem veya fiziksel bir uğraşla ilgilen."
+        },
+        {
+          title: "E-posta ve mesaj kutunu tek bir saatte kontrol et",
+          desc: "Sürekli yenilemek yerine öğleden sonra belirlediğin tek bir 15 dakikada yanıtla.",
+          easyTitle: "2 saat boyunca mesaj kutunu açma",
+          easyDesc: "İki saatlik bir blokta sadece acil aramalara açık kal."
+        },
+        {
+          title: "Akşam yemeğinden sonra 'dijital gün batımı' yap",
+          desc: "Akşam 21.00'den sonra iş ve haber akışlarına bakmayı tamamen bırak.",
+          easyTitle: "22.00'den sonra haber ve sosyal medyayı kapat",
+          easyDesc: "Gece saatlerinde gündem ve sosyal medya akışından uzak dur."
+        },
+        {
+          title: "Fiziksel bir deftere 3 cümle yaz",
+          desc: "Not uygulaması yerine kağıt ve kalemle günün nasıl geçtiğini veya planını yaz.",
+          easyTitle: "Kağıda tek bir hatırlatma yaz",
+          easyDesc: "Bugünkü bir işini telefon yerine küçük bir kağıda not al."
+        },
+        {
+          title: "Otomatik video oynatmayı kapat",
+          desc: "Kullandığın sosyal medya ve video uygulamalarında otomatik oynatma ayarını kapat.",
+          easyTitle: "1 uygulamada otomatik oynatmayı kapat",
+          easyDesc: "En çok video izlediğin uygulamada otomatik geçişi durdur."
+        },
+        {
+          title: "Arkadaş buluşmasında telefonları masaya koyma",
+          desc: "Biriyle sohbet ederken telefonunu çantanda veya cebinde tut.",
+          easyTitle: "Sohbetin ilk 15 dakikasında telefonu kaldırma",
+          easyDesc: "Karşındaki kişiyle konuşurken telefonunu ters çevirip kenara koy."
+        },
+        {
+          title: "Ekran süresi istatistiklerini incele ve sınır koy",
+          desc: "Telefonunun ekran süresi menüsüne bakıp en çok vakit alan uygulamaya günlük sınır ekle.",
+          easyTitle: "Bugünkü ekran sürene sadece göz at",
+          easyDesc: "Farkındalık için en çok hangi uygulamada vakit geçirdiğine bak."
+        },
+        {
+          title: "Kısa video (Reels/Shorts) izlemeden 1 gün geçir",
+          desc: "Bugün boyunca sonsuz kaydırmalı kısa video akışlarına hiç girme.",
+          easyTitle: "Akşama kadar kısa video izleme",
+          easyDesc: "Günün büyük bölümünde kısa video sekmesini açmadan dur."
+        },
+        {
+          title: "Gözlerini 20-20-20 kuralıyla dinlendir",
+          desc: "Bilgisayar veya telefon başında her 20 dakikada bir 20 saniye uzağa bak.",
+          easyTitle: "Şimdi 1 dakika gözlerini dinlendir",
+          easyDesc: "Ekrandan başını kaldırıp pencereden uzağa veya yeşilliğe bak."
+        },
+        {
+          title: "Bir kitaptan en az 15 sayfa oku",
+          desc: "Dijital makaleler yerine basılı bir kitaptan veya dergiden 15 sayfa oku.",
+          easyTitle: "Basılı bir şeyden 5 sayfa oku",
+          easyDesc: "Telefonu kenara koyup elindeki kitaptan 5 sayfa ilerle."
+        },
+        {
+          title: "Gereksiz WhatsApp/sohbet gruplarını sessize al",
+          desc: "Sürekli bildirim atan aktif grupları 1 yıl veya süresiz sessize al.",
+          easyTitle: "1 sohbet grubunu sessize al",
+          easyDesc: "Bugün seni en çok bölen sohbet grubunu sessize çek."
+        },
+        {
+          title: "Güneş ışığında telefonsuz 15 dakika otur",
+          desc: "Gün içinde açık havada veya pencere kenarında sadece ışığı hissederek dinlen.",
+          easyTitle: "5 dakika pencere kenarında mola ver",
+          easyDesc: "Telefonu masada bırakıp 5 dakika dışarıyı seyret."
+        },
+        {
+          title: "Telefonunu başka odada bırakıp film veya dizi izle",
+          desc: "İkinci ekran alışkanlığını kırmak için izlerken elinde telefon tutma.",
+          easyTitle: "Bir videoyu telefonuna bakmadan izle",
+          easyDesc: "İzlediğin içeriğe odaklan, yan sekmede başka şeye geçme."
+        },
+        {
+          title: "Hafta sonu sabahını tamamen çevrimdışı geçir",
+          desc: "Öğlene kadar Wi-Fi ve mobil veriyi kapatıp kendi temponda bir sabah yaşa.",
+          easyTitle: "2 saatliğine interneti kapat",
+          easyDesc: "Günün uygun bir vaktinde 2 saat çevrimdışı kalmayı dene."
+        },
+        {
+          title: "30 günlük detoks deneyimini değerlendir",
+          desc: "Bugün 1 saat tamamen ekransız kal ve bu ay sana en iyi gelen alışkanlığı not et.",
+          easyTitle: "Kendine en iyi gelen 1 kuralı seç",
+          easyDesc: "Bundan sonra sürdürmek istediğin tek bir dijital detoks kuralını yaz."
+        }
+      ];
+
+      /* ======================================================================
+         2. Sabitler, Yardımcılar ve Güvenli localStorage Yönetimi
+         ====================================================================== */
+      const STORAGE_KEY = "dijital_detoks_v1";
+      const MILESTONES = [3, 7, 14, 30];
+      const MONTH_NAMES = [
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+      ];
+      const DAY_NAMES = [
+        "Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"
+      ];
+
+      // Yerel tarih anahtarı üretir (YYYY-MM-DD)
+      function getLocalDateKey(dateObj) {
+        const d = dateObj || new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      // YYYY-MM-DD anahtarından yerel Date nesnesi üretir
+      function parseDateKey(key) {
+        const parts = key.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      // Bir tarihe göre deterministik 0..29 arası görev indeksi seçer
+      function getTaskIndexForDate(dateKey) {
+        const d = parseDateKey(dateKey);
+        const epochDays = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+        return ((epochDays % TASKS.length) + TASKS.length) % TASKS.length;
+      }
+
+      // Uygulama durumu
+      let state = {
+        whyStarted: "",
+        days: {} // { "YYYY-MM-DD": { unlocked: bool, completed: bool, easy: bool, note: string, taskIndex: number } }
+      };
+
+      const WIN_NAME_PREFIX = "__DD_STATE__:";
+      let hasLocalStorage = false;
+
+      function checkLocalStorage() {
+        try {
+          const testKey = "__dd_test__";
+          localStorage.setItem(testKey, "1");
+          localStorage.removeItem(testKey);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function applyParsedState(parsed) {
+        if (parsed && typeof parsed === "object") {
+          state.whyStarted = typeof parsed.whyStarted === "string" ? parsed.whyStarted : "";
+          state.days = parsed.days && typeof parsed.days === "object" ? parsed.days : {};
+        }
+      }
+
+      function loadState() {
+        hasLocalStorage = checkLocalStorage();
+        let loaded = false;
+        if (hasLocalStorage) {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              applyParsedState(JSON.parse(raw));
+              loaded = true;
+            }
+          } catch (e) {}
+        }
+        // Google Sites gibi iframe ortamlarında yenileme için window.name yedeğini dene
+        if (!loaded) {
+          try {
+            if (typeof window.name === "string" && window.name.indexOf(WIN_NAME_PREFIX) === 0) {
+              const rawWin = window.name.slice(WIN_NAME_PREFIX.length);
+              applyParsedState(JSON.parse(rawWin));
+            }
+          } catch (e) {}
+        }
+      }
+
+      function saveState() {
+        const serialized = JSON.stringify(state);
+        if (hasLocalStorage) {
+          try {
+            localStorage.setItem(STORAGE_KEY, serialized);
+          } catch (e) {}
+        }
+        try {
+          window.name = WIN_NAME_PREFIX + serialized;
+        } catch (e) {}
+      }
+
+      // Belirli bir günün kaydını getirir veya oluşturur
+      function ensureDayRecord(dateKey) {
+        if (!state.days[dateKey]) {
+          state.days[dateKey] = {
+            unlocked: true,
+            completed: false,
+            easy: false,
+            note: "",
+            taskIndex: getTaskIndexForDate(dateKey)
+          };
+        }
+        return state.days[dateKey];
+      }
+
+      /* ======================================================================
+         3. Seri (Zincir) Hesaplama
+         ====================================================================== */
+      function calculateStreaks() {
+        const todayKey = getLocalDateKey(new Date());
+        const doneKeys = Object.keys(state.days)
+          .filter((k) => state.days[k] && state.days[k].completed)
+          .sort();
+
+        // En uzun seri
+        let longest = 0;
+        let run = 0;
+        let prevTime = null;
+
+        for (const k of doneKeys) {
+          const d = parseDateKey(k);
+          const t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+          if (prevTime !== null && t - prevTime === 86400000) {
+            run += 1;
+          } else {
+            run = 1;
+          }
+          if (run > longest) longest = run;
+          prevTime = t;
+        }
+
+        // Mevcut seri (bugün tamamlandıysa bugünden, değilse dünden geriye say)
+        let current = 0;
+        const cursor = new Date();
+        cursor.setHours(0, 0, 0, 0);
+
+        if (!state.days[todayKey] || !state.days[todayKey].completed) {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+
+        while (true) {
+          const k = getLocalDateKey(cursor);
+          if (state.days[k] && state.days[k].completed) {
+            current += 1;
+            cursor.setDate(cursor.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+
+        return { current, longest };
+      }
+
+      /* ======================================================================
+         4. DOM Elemanları
+         ====================================================================== */
+      const headerDateText = document.getElementById("headerDateText");
+      const headerStreakText = document.getElementById("headerStreakText");
+
+      const homeScreen = document.getElementById("homeScreen");
+      const calendarScreen = document.getElementById("calendarScreen");
+      const tabHomeBtn = document.getElementById("tabHomeBtn");
+      const tabCalendarBtn = document.getElementById("tabCalendarBtn");
+
+      const taskDayTag = document.getElementById("taskDayTag");
+      const easyModeToggle = document.getElementById("easyModeToggle");
+      const unlockedStateBox = document.getElementById("unlockedStateBox");
+      const completedStateBox = document.getElementById("completedStateBox");
+      const todayTaskTitle = document.getElementById("todayTaskTitle");
+      const todayTaskDesc = document.getElementById("todayTaskDesc");
+      const dailyNoteInputWrap = document.getElementById("dailyNoteInputWrap");
+      const todayNoteInput = document.getElementById("todayNoteInput");
+      const completeTaskBtn = document.getElementById("completeTaskBtn");
+      const midnightCountdown = document.getElementById("midnightCountdown");
+
+      const whyStartedInput = document.getElementById("whyStartedInput");
+      const whySaveHint = document.getElementById("whySaveHint");
+
+      const currentStreakVal = document.getElementById("currentStreakVal");
+      const longestStreakVal = document.getElementById("longestStreakVal");
+      const prevMonthBtn = document.getElementById("prevMonthBtn");
+      const nextMonthBtn = document.getElementById("nextMonthBtn");
+      const calMonthTitle = document.getElementById("calMonthTitle");
+      const calDaysGrid = document.getElementById("calDaysGrid");
+
+      const detailDateTitle = document.getElementById("detailDateTitle");
+      const detailStatusBadge = document.getElementById("detailStatusBadge");
+      const detailTaskTitle = document.getElementById("detailTaskTitle");
+      const detailTaskDesc = document.getElementById("detailTaskDesc");
+      const detailNoteText = document.getElementById("detailNoteText");
+
+      const storageWarningBox = document.getElementById("storageWarningBox");
+      const exportBackupBtn = document.getElementById("exportBackupBtn");
+      const importBackupBtn = document.getElementById("importBackupBtn");
+      const copyCodeBtn = document.getElementById("copyCodeBtn");
+      const pasteCodeBtn = document.getElementById("pasteCodeBtn");
+      const codeInputWrap = document.getElementById("codeInputWrap");
+      const restoreCodeInput = document.getElementById("restoreCodeInput");
+      const applyCodeBtn = document.getElementById("applyCodeBtn");
+      const importFileInput = document.getElementById("importFileInput");
+      const backupStatusText = document.getElementById("backupStatusText");
+
+      const celebrationLayer = document.getElementById("celebrationLayer");
+      const celebrationBanner = document.getElementById("celebrationBanner");
+      const celebrationTitle = document.getElementById("celebrationTitle");
+      const celebrationSub = document.getElementById("celebrationSub");
+
+      /* ======================================================================
+         5. Takvim Durumu ve Render Fonksiyonları
+         ====================================================================== */
+      let activeTodayKey = getLocalDateKey(new Date());
+      let viewYear = new Date().getFullYear();
+      let viewMonth = new Date().getMonth();
+      let selectedDateKey = activeTodayKey;
+      let whySaveTimeout = null;
+
+      function formatTurkishDate(dateKey) {
+        const d = parseDateKey(dateKey);
+        return `${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}, ${DAY_NAMES[d.getDay()]}`;
+      }
+
+      function renderHome() {
+        const todayKey = getLocalDateKey(new Date());
+        activeTodayKey = todayKey;
+        const record = ensureDayRecord(todayKey);
+        const task = TASKS[record.taskIndex];
+
+        headerDateText.textContent = formatTurkishDate(todayKey);
+        taskDayTag.textContent = `Görev #${record.taskIndex + 1} • Bugün`;
+
+        easyModeToggle.checked = Boolean(record.easy);
+        whyStartedInput.value = state.whyStarted;
+        todayNoteInput.value = record.note || "";
+
+        // Kolay veya normal versiyon metnini yerleştir
+        todayTaskTitle.textContent = record.easy ? task.easyTitle : task.title;
+        todayTaskDesc.textContent = record.easy ? task.easyDesc : task.desc;
+
+        if (!record.completed) {
+          unlockedStateBox.style.display = "block";
+          dailyNoteInputWrap.style.display = "block";
+          completeTaskBtn.style.display = "inline-flex";
+          completedStateBox.style.display = "none";
+        } else {
+          unlockedStateBox.style.display = "block";
+          dailyNoteInputWrap.style.display = "none";
+          completeTaskBtn.style.display = "none";
+          completedStateBox.style.display = "block";
+        }
+
+        const streaks = calculateStreaks();
+        headerStreakText.textContent = `${streaks.current} gün`;
+      }
+
+      function renderCalendar() {
+        const streaks = calculateStreaks();
+        currentStreakVal.textContent = String(streaks.current);
+        longestStreakVal.textContent = String(streaks.longest);
+        headerStreakText.textContent = `${streaks.current} gün`;
+
+        calMonthTitle.textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+        calDaysGrid.innerHTML = "";
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        // Pazartesi = 0 ... Pazar = 6
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const todayKey = getLocalDateKey(new Date());
+
+        for (let i = 0; i < startOffset; i++) {
+          const emptyCell = document.createElement("div");
+          emptyCell.className = "cal-day empty";
+          calDaysGrid.appendChild(emptyCell);
+        }
+
+        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+          const dateObj = new Date(viewYear, viewMonth, dayNum);
+          const dateKey = getLocalDateKey(dateObj);
+          const rec = state.days[dateKey];
+          const isDone = Boolean(rec && rec.completed);
+          const isToday = dateKey === todayKey;
+          const isFuture = dateKey > todayKey;
+          const isSelected = dateKey === selectedDateKey;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cal-day";
+          if (isDone) btn.classList.add("done");
+          if (isToday) btn.classList.add("today");
+          if (isFuture) btn.classList.add("future");
+          if (isSelected) btn.classList.add("selected");
+
+          btn.setAttribute("aria-label", `${dayNum} ${MONTH_NAMES[viewMonth]}`);
+          btn.innerHTML = isDone
+            ? `<span>${dayNum}</span><span class="cal-check">✓</span>`
+            : `<span>${dayNum}</span>`;
+
+          btn.addEventListener("click", () => {
+            selectedDateKey = dateKey;
+            renderCalendar();
+          });
+
+          calDaysGrid.appendChild(btn);
+        }
+
+        renderDayDetail();
+      }
+
+      function renderDayDetail() {
+        const rec = state.days[selectedDateKey];
+        const taskIdx = rec ? rec.taskIndex : getTaskIndexForDate(selectedDateKey);
+        const task = TASKS[taskIdx];
+        const isDone = Boolean(rec && rec.completed);
+        const isEasy = Boolean(rec && rec.easy);
+
+        detailDateTitle.textContent = formatTurkishDate(selectedDateKey);
+        detailStatusBadge.textContent = isDone ? "✓ Tamamlandı" : "Tamamlanmadı";
+        detailStatusBadge.classList.toggle("done", isDone);
+
+        detailTaskTitle.textContent = isEasy
+          ? `${task.easyTitle} (Kolay versiyon)`
+          : task.title;
+        detailTaskDesc.textContent = isEasy ? task.easyDesc : task.desc;
+
+        if (rec && rec.note && rec.note.trim().length > 0) {
+          detailNoteText.textContent = `Not: "${rec.note.trim()}"`;
+        } else {
+          detailNoteText.textContent = "Bu gün için kısa bir not eklenmemiş.";
+        }
+      }
+
+      /* ======================================================================
+         6. Gece Yarısı Geri Sayımı & Gün Değişimi Kontrolü
+         ====================================================================== */
+      function updateMidnightCountdown() {
+        const now = new Date();
+        const currentKey = getLocalDateKey(now);
+
+        // Yeni güne geçildiyse ekranı otomatik yenile
+        if (currentKey !== activeTodayKey) {
+          activeTodayKey = currentKey;
+          selectedDateKey = currentKey;
+          renderHome();
+          renderCalendar();
+        }
+
+        const nextMidnight = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate() + 1,
+          0, 0, 0, 0
+        );
+        const diffSec = Math.max(0, Math.floor((nextMidnight - now) / 1000));
+        const hrs = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+        const mins = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+        const secs = String(diffSec % 60).padStart(2, "0");
+
+        midnightCountdown.textContent = `${hrs}:${mins}:${secs}`;
+      }
+
+      /* ======================================================================
+         7. Yerel Dosya Yedekleme (Cihaza Kaydet / Geri Yükle)
+         ====================================================================== */
+      function showBackupStatus(msg) {
+        backupStatusText.textContent = msg;
+        setTimeout(() => {
+          if (backupStatusText.textContent === msg) {
+            backupStatusText.textContent = "";
+          }
+        }, 4000);
+      }
+
+      function exportLocalBackup() {
+        try {
+          const payload = JSON.stringify({
+            app: "dijital_detoks",
+            exportedAt: new Date().toISOString(),
+            whyStarted: state.whyStarted,
+            days: state.days
+          }, null, 2);
+          const blob = new Blob([payload], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `dijital-detoks-yedek-${getLocalDateKey(new Date())}.json`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showBackupStatus("✓ Yedek dosyası cihazına indirildi.");
+        } catch (e) {
+          showBackupStatus("Yedek oluşturulurken bir sorun oluştu.");
+        }
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ""));
+            if (!parsed || typeof parsed !== "object" || !parsed.days || typeof parsed.days !== "object") {
+              showBackupStatus("Geçersiz yedek dosyası.");
+              return;
+            }
+            state.whyStarted = typeof parsed.whyStarted === "string" ? parsed.whyStarted : state.whyStarted;
+            state.days = parsed.days;
+            saveState();
+            renderHome();
+            renderCalendar();
+            showBackupStatus("✓ Yedek başarıyla yüklendi.");
+          } catch (err) {
+            showBackupStatus("Dosya okunamadı. Lütfen geçerli bir JSON yedeği seç.");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ======================================================================
+         8. Seri Kutlama Animasyonu (3, 7, 14 ve 30 Gün)
+         ====================================================================== */
+      function triggerCelebration(streakCount) {
+        const colors = ["#3b7a57", "#68a37f", "#a3d9b1", "#f0c987", "#7eb89a"];
+        celebrationLayer.innerHTML = "";
+
+        for (let i = 0; i < 34; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDelay = `${Math.random() * 0.45}s`;
+          piece.style.width = `${8 + Math.random() * 6}px`;
+          piece.style.height = `${8 + Math.random() * 6}px`;
+          celebrationLayer.appendChild(piece);
+        }
+
+        celebrationTitle.textContent = `🎉 ${streakCount} Günlük Seri!`;
+        celebrationSub.textContent =
+          streakCount === 30
+            ? "İnanılmaz! 30 günlük dijital detoks zincirini tamamladın."
+            : "Harika gidiyorsun, sakin zihin alışkanlığın güçleniyor.";
+
+        celebrationBanner.classList.add("show");
+        setTimeout(() => {
+          celebrationBanner.classList.remove("show");
+        }, 3200);
+
+        setTimeout(() => {
+          celebrationLayer.innerHTML = "";
+        }, 3400);
+      }
+
+      /* ======================================================================
+         9. Olay Dinleyicileri
+         ====================================================================== */
+      function switchTab(tabName) {
+        const isHome = tabName === "home";
+        homeScreen.classList.toggle("active", isHome);
+        calendarScreen.classList.toggle("active", !isHome);
+        tabHomeBtn.classList.toggle("active", isHome);
+        tabCalendarBtn.classList.toggle("active", !isHome);
+
+        if (!isHome) {
+          renderCalendar();
+        }
+      }
+
+      tabHomeBtn.addEventListener("click", () => switchTab("home"));
+      tabCalendarBtn.addEventListener("click", () => switchTab("calendar"));
+
+      easyModeToggle.addEventListener("change", () => {
+        const rec = ensureDayRecord(activeTodayKey);
+        rec.easy = easyModeToggle.checked;
+        saveState();
+        renderHome();
+        if (calendarScreen.classList.contains("active")) {
+          renderCalendar();
+        }
+      });
+
+      exportBackupBtn.addEventListener("click", exportLocalBackup);
+
+      importBackupBtn.addEventListener("click", () => {
+        importFileInput.value = "";
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleImportFile(file);
+      });
+
+      copyCodeBtn.addEventListener("click", () => {
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify({
+          whyStarted: state.whyStarted,
+          days: state.days
+        }))));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(() => {
+            showBackupStatus("✓ Yedek kodu panoya kopyalandı.");
+          }).catch(() => {
+            fallbackCopyText(code);
+          });
+        } else {
+          fallbackCopyText(code);
+        }
+      });
+
+      function fallbackCopyText(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showBackupStatus("✓ Yedek kodu panoya kopyalandı.");
+        } catch (e) {
+          codeInputWrap.style.display = "flex";
+          restoreCodeInput.value = text;
+          restoreCodeInput.select();
+          showBackupStatus("Kodu yukarıdaki kutudan kopyalayabilirsin.");
+        }
+      }
+
+      pasteCodeBtn.addEventListener("click", () => {
+        const isHidden = codeInputWrap.style.display === "none";
+        codeInputWrap.style.display = isHidden ? "flex" : "none";
+        if (isHidden) {
+          restoreCodeInput.value = "";
+          restoreCodeInput.focus();
+        }
+      });
+
+      applyCodeBtn.addEventListener("click", () => {
+        const rawCode = restoreCodeInput.value.trim();
+        if (!rawCode) {
+          showBackupStatus("Lütfen önce yedek kodunu yapıştır.");
+          return;
+        }
+        try {
+          const decoded = decodeURIComponent(escape(atob(rawCode)));
+          const parsed = JSON.parse(decoded);
+          if (!parsed || typeof parsed !== "object" || !parsed.days || typeof parsed.days !== "object") {
+            showBackupStatus("Geçersiz yedek kodu.");
+            return;
+          }
+          state.whyStarted = typeof parsed.whyStarted === "string" ? parsed.whyStarted : state.whyStarted;
+          state.days = parsed.days;
+          saveState();
+          renderHome();
+          renderCalendar();
+          codeInputWrap.style.display = "none";
+          showBackupStatus("✓ Yedek kodundan veriler yüklendi.");
+        } catch (e) {
+          showBackupStatus("Kod çözümlenemedi. Eksiksiz yapıştırdığından emin ol.");
+        }
+      });
+
+      todayNoteInput.addEventListener("input", () => {
+        const rec = ensureDayRecord(activeTodayKey);
+        rec.note = todayNoteInput.value;
+        saveState();
+      });
+
+      completeTaskBtn.addEventListener("click", () => {
+        const rec = ensureDayRecord(activeTodayKey);
+        if (rec.completed) return;
+
+        rec.completed = true;
+        rec.unlocked = true;
+        rec.note = todayNoteInput.value.trim();
+        saveState();
+
+        renderHome();
+        updateMidnightCountdown();
+
+        const streaks = calculateStreaks();
+        if (MILESTONES.includes(streaks.current)) {
+          triggerCelebration(streaks.current);
+        }
+      });
+
+      whyStartedInput.addEventListener("input", () => {
+        state.whyStarted = whyStartedInput.value;
+        saveState();
+        whySaveHint.classList.add("visible");
+        if (whySaveTimeout) clearTimeout(whySaveTimeout);
+        whySaveTimeout = setTimeout(() => {
+          whySaveHint.classList.remove("visible");
+        }, 1200);
+      });
+
+      prevMonthBtn.addEventListener("click", () => {
+        viewMonth -= 1;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear -= 1;
+        }
+        renderCalendar();
+      });
+
+      nextMonthBtn.addEventListener("click", () => {
+        viewMonth += 1;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear += 1;
+        }
+        renderCalendar();
+      });
+
+      /* ======================================================================
+         10. Başlatma
+         ====================================================================== */
+      loadState();
+      if (!hasLocalStorage) {
+        storageWarningBox.classList.add("visible");
+      }
+      renderHome();
+      renderCalendar();
+      updateMidnightCountdown();
+      setInterval(updateMidnightCountdown, 1000);
+    })();
+  </script>
+</body>
+</html>
