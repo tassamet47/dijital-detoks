@@ -121,6 +121,8 @@ h3{font-size:17px;font-weight:700}
 .hero>*{position:relative;z-index:1}
 .hero .lv{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .hero .lv svg.i{width:15px;height:15px}
+.hero [data-3d]{position:absolute;z-index:1;right:6px;bottom:2px;width:92px;height:92px}
+.hero .chips{padding-right:104px}
 .hero h1{color:#fff;margin:12px 0 4px;font-size:27px}
 .hero p{opacity:.88;font-size:15px;max-width:72%}
 .ring{position:absolute;right:20px;top:20px;width:64px;height:64px}
@@ -573,6 +575,7 @@ function renderToday(s){
   const y=S.screen[addDays(tk,-1)];
   let html=`<div class="hello"><h2>${greet()} 👋</h2><div class="date">${fmt(tk)}</div></div>
   <div class="hero">
+    <div data-3d="detoks"></div>
     <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#FFC24B" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${n}/${STEPS.length}</b></div>
     <span class="lv">${ic("target")} Hedef: günde ${hm(S.goal)}</span>
     <h1>${full?"Bugünkü detoks tamam!":"Bugünün detoksu"}</h1>
@@ -805,7 +808,7 @@ function aboutHTML(){
 /* ---------- Karşılama ---------- */
 let obGoal=180;
 function onboarding(){
-  openSheet(`<div class="center" style="padding-top:6px"><div class="brand" style="justify-content:center;font-size:24px"><span class="logo" style="width:44px;height:44px;border-radius:14px">${ic("leaf")}</span>Dijital Detoks</div>
+  openSheet(`<div class="center" style="padding-top:2px"><div data-3d="detoks" style="height:130px;margin:-6px 0 6px"></div><div class="brand" style="justify-content:center;font-size:24px"><span class="logo" style="width:44px;height:44px;border-radius:14px">${ic("leaf")}</span>Dijital Detoks</div>
     <h2 class="mt16">Her gün <span class="mark">biraz daha az</span> ekran</h2>
     <p class="muted mt8">Her gün 4 mini adım: bir detoks görevi, telefonsuz odak molası, ekran süresi kaydı ve akşam yansıması. Küçük ama her gün; kalıcı değişimin sırrı bu.</p></div>
     <div class="field mt16"><label>Günlük ekran süresi hedefin</label><div id="obGoal">${seg("ob-goal",obGoal,GOALS)}</div></div>
@@ -1078,5 +1081,6 @@ a[href*="shopier.com"].hg1x-bare{display:inline-flex;align-items:center;gap:.35e
 })();
 </script>
 <!-- HG1X:end -->
+<script src="/hergun1proje/3d.js?v=1" defer></script>
 </body>
 </html>
